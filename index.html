@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f6f5f1">
-<meta name="description" content="Kontak dosen Teknologi Pangan Unpas dan template chat WhatsApp yang sopan">
+<meta name="description" content="Kontak dosen Teknologi Pangan Unpas untuk semua angkatan, dengan template chat WhatsApp yang sopan">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dosen TP">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -118,7 +118,8 @@ label .opt{font-weight:400;color:var(--mute)}
 .card.prof p{margin:2px 0 0;font-size:13px;color:var(--mute)}
 .nrp{display:flex;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px}
 .nrp:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accentSoft)}
-.nrp span{flex:none;padding-left:12px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.03em}
+.nrp span{flex:none;padding-left:1px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.03em}
+.nrp .ang{flex:none;width:2.7em;padding-right:0;text-align:right}
 .nrp input{border:0;box-shadow:none!important;padding-left:1px;font-weight:700;letter-spacing:.03em;font-variant-numeric:tabular-nums}
 .two{display:flex;gap:10px}.two>div:first-child{flex:2}.two>div:last-child{flex:1}
 .lbl{font-size:13px;font-weight:700;color:var(--mute);margin:20px 2px 8px;letter-spacing:.02em}
@@ -216,10 +217,10 @@ label .opt{font-weight:400;color:var(--mute)}
    <p>Cukup sekali, dipakai di setiap pesan.</p>
    <label for="p-nama">Nama lengkap</label><input id="p-nama" autocomplete="name" autocapitalize="words" placeholder="Nama sesuai data kampus">
    <div class="two">
-    <div><label for="p-nrp">NRP</label><div class="nrp"><span>253020</span><input id="p-nrp" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="___"></div></div>
+    <div><label for="p-nrp">NRP</label><div class="nrp"><input id="p-ang" class="ang" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="25" aria-label="Angkatan, 2 digit pertama NRP"><span>3020</span><input id="p-nrp" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="___" aria-label="3 digit terakhir NRP"></div></div>
     <div><label for="p-kelas">Kelas <span class="opt">(opsional)</span></label><input id="p-kelas" maxlength="2" placeholder="D" autocapitalize="characters"></div>
    </div>
-   <p class="hint">Ketik 3 digit terakhir NRP. Awalan 253020 sudah otomatis.</p>
+   <p class="hint">Kotak depan: 2 digit angkatan (25 kalau masuk 2025). Kotak belakang: 3 digit terakhir NRP.</p>
   </section>
 
   <div class="lbl" id="l-tpl">Mau menghubungi untuk apa?</div>
@@ -271,9 +272,10 @@ label .opt{font-weight:400;color:var(--mute)}
   <h2 id="m-title" tabindex="-1">Data diri</h2>
   <label for="m-nama">Nama lengkap</label><input id="m-nama" autocomplete="name" autocapitalize="words">
   <div class="two">
-   <div><label for="m-nrp">NRP</label><div class="nrp"><span>253020</span><input id="m-nrp" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="___"></div></div>
+   <div><label for="m-nrp">NRP</label><div class="nrp"><input id="m-ang" class="ang" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="25" aria-label="Angkatan, 2 digit pertama NRP"><span>3020</span><input id="m-nrp" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="___" aria-label="3 digit terakhir NRP"></div></div>
    <div><label for="m-kelas">Kelas <span class="opt">(opsional)</span></label><input id="m-kelas" maxlength="2" autocapitalize="characters"></div>
   </div>
+  <p class="hint">Kotak depan: 2 digit angkatan. Kotak belakang: 3 digit terakhir NRP.</p>
   <div class="btns"><button type="button" class="sec" id="m-batal">Batal</button><button type="submit" class="pri">Simpan</button></div>
  </form>
 </div></div>
@@ -285,7 +287,7 @@ var $=function(id){return document.getElementById(id)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var load=function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 var save=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-var NRP_AWAL='253020'; // satu angkatan: 25 + 3020 + 3 digit terakhir
+var KODE='3020'; // kode prodi Teknologi Pangan di tengah NRP: angkatan (2 digit) + 3020 + 3 digit
 
 // Sumber: Daftar Dosen Tetap dan Dosen LB Teknologi Pangan. Urutan jangan diubah (id ikut urutan).
 var D=function(nama,sapa,no,lb){return {nama:nama,sapa:sapa,no:no,lb:!!lb}};
@@ -319,7 +321,9 @@ function gabung(st){
 }
 var kontak=gabung(load('kdtp-kontak',[]));
 var prof=load('kdtp-prof',{});
-prof={nama:prof.nama||'',nrp:/^\d{3}$/.test(prof.nrp||'')?prof.nrp:(/^\d{3}$/.test(prof.abs||'')?prof.abs:''),kelas:prof.kelas||''};
+(function(){var n=/^\d{3}$/.test(prof.nrp||'')?prof.nrp:(/^\d{3}$/.test(prof.abs||'')?prof.abs:'');
+ var a=/^\d{2}$/.test(prof.ang||'')?prof.ang:(n?'25':'');
+ prof={nama:prof.nama||'',ang:a,nrp:n,kelas:prof.kelas||''}})();
 var tplId=load('kdtp-tpl','tugas'),vals=load('kdtp-vals',{}),draft=load('kdtp-draft',null),tanpaSalam=load('kdtp-nosalam',[]);
 var filter='semua',pilih=null,dariDaftar=false,lembar=null;
 
@@ -351,7 +355,7 @@ var waNo=function(n){var d=String(n||'').replace(/\D/g,'');if(d.indexOf('0')===0
 var bersih=function(n){return String(n||'').replace(/^((prof|dr|ir|drs|dra|ign)\.?\s+)+/i,'')};
 var inisial=function(n){return bersih(n).split(/[\s,]+/).filter(function(w){return /^[A-Za-z]/.test(w)}).slice(0,2).map(function(w){return w[0]}).join('').toUpperCase()||'?'};
 var hue=function(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return 'h'+Math.abs(h)%6};
-var nrpFull=function(){return /^\d{3}$/.test(prof.nrp)?NRP_AWAL+prof.nrp:''};
+var nrpFull=function(){return /^\d{2}$/.test(prof.ang)&&/^\d{3}$/.test(prof.nrp)?prof.ang+KODE+prof.nrp:''};
 var profOk=function(){return !!(prof.nama&&nrpFull())};
 var byId=function(id){return kontak.filter(function(x){return x.id===id})[0]};
 var cur=function(){return byId(pilih)};
@@ -409,7 +413,7 @@ function bukaLembar(id){
 /* ---------- tulis pesan ---------- */
 function renderProf(){
   $('profCard').hidden=profOk()&&!renderProf.edit;
-  if(!renderProf.edit){$('p-nama').value=prof.nama;$('p-nrp').value=prof.nrp;$('p-kelas').value=prof.kelas}
+  if(!renderProf.edit){$('p-nama').value=prof.nama;$('p-ang').value=prof.ang;$('p-nrp').value=prof.nrp;$('p-kelas').value=prof.kelas}
 }
 function renderTpl(){
   var k=cur(),t=tpl();
@@ -444,7 +448,8 @@ function build(){
 function kurang(){
   var xs=[],manual=draft&&draft.key===keyNow(),t=tpl();
   if(!prof.nama)xs.push({t:'nama kamu',f:'p-nama'});
-  if(!nrpFull())xs.push({t:'3 digit NRP',f:'p-nrp'});
+  if(!/^\d{2}$/.test(prof.ang))xs.push({t:'angkatan di NRP',f:'p-ang'});
+  if(!/^\d{3}$/.test(prof.nrp))xs.push({t:'3 digit NRP',f:'p-nrp'});
   if(manual){if($('msg').value.indexOf('…')>=0)xs.push({t:'bagian bertanda … di pesan',f:'msg'});if(!$('msg').value.trim())xs.push({t:'isi pesan',f:'msg'})}
   else{if(!t.nomk&&!(vals.mk||'').trim())xs.push({t:'mata kuliah',f:'v-mk'});
     t.f.forEach(function(f){if(!(f[2]||{}).opt&&!(vals[f[0]]||'').trim())xs.push({t:f[1].toLowerCase(),f:'v-'+f[0]})})}
@@ -498,15 +503,17 @@ $('reset').addEventListener('click',function(){
   hapus=[];kontak=gabung(kontak.filter(function(k){return !DATA.some(function(d){return d.id===k.id})}));draft=null;persist();renderList();toast('Daftar bawaan dikembalikan');
 });
 // data diri
-$('meBtn').addEventListener('click',function(){$('m-nama').value=prof.nama;$('m-nrp').value=prof.nrp;$('m-kelas').value=prof.kelas;bukaVeil($('meV'));$('m-title').focus()});
+$('meBtn').addEventListener('click',function(){$('m-nama').value=prof.nama;$('m-ang').value=prof.ang;$('m-nrp').value=prof.nrp;$('m-kelas').value=prof.kelas;bukaVeil($('meV'));$('m-title').focus()});
 $('m-nrp').addEventListener('input',function(e){e.target.value=e.target.value.replace(/\D/g,'').slice(0,3)});
+$('m-ang').addEventListener('input',function(e){e.target.value=e.target.value.replace(/\D/g,'').slice(0,2);if(e.target.value.length===2)$('m-nrp').focus()});
 $('m-batal').addEventListener('click',function(){tutupVeil($('meV'))});
 $('meV').addEventListener('click',function(e){if(e.target===$('meV'))tutupVeil($('meV'))});
 $('mf').addEventListener('submit',function(e){e.preventDefault();
-  var n=$('m-nama').value.trim(),r=$('m-nrp').value;
+  var n=$('m-nama').value.trim(),a=$('m-ang').value,r=$('m-nrp').value;
   if(!n){toast('Isi nama dulu');$('m-nama').focus();return}
+  if(a.length!==2){toast('NRP: isi 2 digit angkatan di kotak depan');$('m-ang').focus();return}
   if(r.length!==3){toast('NRP: ketik 3 digit terakhirnya');$('m-nrp').focus();return}
-  prof={nama:n,nrp:r,kelas:$('m-kelas').value.trim().toUpperCase()};persist();renderMe();tutupVeil($('meV'));toast('Data diri tersimpan')});
+  prof={nama:n,ang:a,nrp:r,kelas:$('m-kelas').value.trim().toUpperCase()};persist();renderMe();tutupVeil($('meV'));toast('Data diri tersimpan')});
 // lembar
 $('sheetV').addEventListener('click',function(e){if(e.target===$('sheetV'))tutupVeil($('sheetV'))});
 $('s-tutup').addEventListener('click',function(){tutupVeil($('sheetV'))});
@@ -541,8 +548,9 @@ $('back').addEventListener('click',function(){if(dariDaftar){dariDaftar=false;hi
 window.addEventListener('hashchange',show);
 $('profCard').addEventListener('input',function(e){
   if(e.target.id==='p-nrp')e.target.value=e.target.value.replace(/\D/g,'').slice(0,3);
+  if(e.target.id==='p-ang'){e.target.value=e.target.value.replace(/\D/g,'').slice(0,2);if(e.target.value.length===2)$('p-nrp').focus()}
   renderProf.edit=true;
-  prof={nama:$('p-nama').value.trim(),nrp:$('p-nrp').value,kelas:$('p-kelas').value.trim().toUpperCase()};persist();build();
+  prof={nama:$('p-nama').value.trim(),ang:$('p-ang').value,nrp:$('p-nrp').value,kelas:$('p-kelas').value.trim().toUpperCase()};persist();build();
 });
 $('tpl').addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(!b)return;tplId=b.getAttribute('data-t');update.tried=false;persist();renderTpl()});
 $('fields').addEventListener('input',function(e){var k=e.target.getAttribute('data-v');if(!k)return;vals[k]=e.target.value;persist();build()});
